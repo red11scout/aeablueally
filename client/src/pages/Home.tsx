@@ -1,25 +1,51 @@
-import { Button } from "@/components/ui/button";
-import { Loader2 } from "lucide-react";
-import { Streamdown } from 'streamdown';
+import Navigation from '@/components/Navigation';
+import HeroSection from '@/components/HeroSection';
+import ImperativeSection from '@/components/ImperativeSection';
+import ImpactFeasibilityMatrix from '@/components/ImpactFeasibilityMatrix';
+import FinancialCalculator from '@/components/FinancialCalculator';
+import TierBreakdown from '@/components/TierBreakdown';
+import CohortStrategy from '@/components/CohortStrategy';
+import ImplementationRoadmap from '@/components/ImplementationRoadmap';
+import Footer from '@/components/Footer';
 
-/**
- * All content in this page are only for example, replace with your own feature implementation
- * When building pages, remember your instructions in Frontend Best Practices, Design Guide and Common Pitfalls
- */
 export default function Home() {
-  // If theme is switchable in App.tsx, we can implement theme toggling like this:
-  // const { theme, toggleTheme } = useTheme();
-
   return (
-    <div className="min-h-screen flex flex-col">
-      <main>
-        {/* Example: lucide-react for icons */}
-        <Loader2 className="animate-spin" />
-        Example Page
-        {/* Example: Streamdown for markdown rendering */}
-        <Streamdown>Any **markdown** content</Streamdown>
-        <Button variant="default">Example Button</Button>
-      </main>
+    <div className="min-h-screen">
+      <Navigation />
+      
+      {/* Hero Section */}
+      <HeroSection />
+      
+      {/* AI Imperative Section */}
+      <ImperativeSection />
+      
+      {/* Impact-Feasibility Matrix */}
+      <section id="matrix-section">
+        <ImpactFeasibilityMatrix />
+      </section>
+      
+      {/* Financial Calculator */}
+      <section id="calculator-section">
+        <FinancialCalculator />
+      </section>
+      
+      {/* Tier Breakdown */}
+      <section id="tiers-section">
+        <TierBreakdown />
+      </section>
+      
+      {/* Cohort Strategy */}
+      <section id="cohorts-section">
+        <CohortStrategy />
+      </section>
+      
+      {/* Implementation Roadmap */}
+      <section id="roadmap-section">
+        <ImplementationRoadmap />
+      </section>
+      
+      {/* Footer */}
+      <Footer />
     </div>
   );
 }

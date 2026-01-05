@@ -3,6 +3,9 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* BlueAlly Brand System - Corporate Brutalism Design */
+/* Design Philosophy: Bold data authority with Swiss International precision */
+
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -40,77 +43,117 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  
+  /* BlueAlly Brand Colors */
+  --color-ba-dark-blue: oklch(0.30 0.08 250);
+  --color-ba-light-blue: oklch(0.65 0.18 220);
+  --color-ba-green: oklch(0.65 0.20 145);
+  --color-ba-charcoal: oklch(0.25 0.01 250);
+  --color-ba-light-gray: oklch(0.97 0.00 0);
+  --color-ba-medium-gray: oklch(0.65 0.00 0);
+  
+  /* Tier Colors */
+  --color-tier-1-bg: oklch(0.90 0.08 145);
+  --color-tier-1-text: oklch(0.35 0.12 145);
+  --color-tier-2-bg: oklch(0.92 0.10 85);
+  --color-tier-2-text: oklch(0.45 0.12 60);
+  --color-tier-3-bg: oklch(0.88 0.08 20);
+  --color-tier-3-text: oklch(0.35 0.15 25);
 }
 
 :root {
-  --primary: var(--color-blue-700);
-  --primary-foreground: var(--color-blue-50);
-  --sidebar-primary: var(--color-blue-600);
-  --sidebar-primary-foreground: var(--color-blue-50);
-  --chart-1: var(--color-blue-300);
-  --chart-2: var(--color-blue-500);
-  --chart-3: var(--color-blue-600);
-  --chart-4: var(--color-blue-700);
-  --chart-5: var(--color-blue-800);
-  --radius: 0.65rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.235 0.015 65);
+  /* BlueAlly Primary Colors */
+  --ba-dark-blue: #003B73;
+  --ba-light-blue: #00A3E0;
+  --ba-green: #00B34A;
+  --ba-charcoal: #2C2C2C;
+  --ba-light-gray: #F5F5F5;
+  --ba-medium-gray: #999999;
+  
+  /* Tier Colors */
+  --tier-1-bg: #C6EFCE;
+  --tier-1-text: #006400;
+  --tier-2-bg: #FFEB9C;
+  --tier-2-text: #9C5700;
+  --tier-3-bg: #FFC7CE;
+  --tier-3-text: #8B0000;
+  
+  /* Cohort Colors */
+  --cohort-healthcare: #8B5CF6;
+  --cohort-industrial: #3B82F6;
+  --cohort-services: #10B981;
+  --cohort-consumer: #F59E0B;
+  --cohort-logistics: #EC4899;
+  
+  /* Theme Variables */
+  --primary: #003B73;
+  --primary-foreground: #FFFFFF;
+  --sidebar-primary: #003B73;
+  --sidebar-primary-foreground: #FFFFFF;
+  --chart-1: #003B73;
+  --chart-2: #00A3E0;
+  --chart-3: #00B34A;
+  --chart-4: #F59E0B;
+  --chart-5: #EC4899;
+  --radius: 0;
+  --background: oklch(0.99 0.00 0);
+  --foreground: oklch(0.20 0.01 250);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.235 0.015 65);
+  --card-foreground: oklch(0.20 0.01 250);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.235 0.015 65);
-  --secondary: oklch(0.98 0.001 286.375);
-  --secondary-foreground: oklch(0.4 0.015 65);
-  --muted: oklch(0.967 0.001 286.375);
-  --muted-foreground: oklch(0.552 0.016 285.938);
-  --accent: oklch(0.967 0.001 286.375);
-  --accent-foreground: oklch(0.141 0.005 285.823);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.92 0.004 286.32);
-  --input: oklch(0.92 0.004 286.32);
-  --ring: oklch(0.623 0.214 259.815);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.235 0.015 65);
-  --sidebar-accent: oklch(0.967 0.001 286.375);
-  --sidebar-accent-foreground: oklch(0.141 0.005 285.823);
-  --sidebar-border: oklch(0.92 0.004 286.32);
-  --sidebar-ring: oklch(0.623 0.214 259.815);
+  --popover-foreground: oklch(0.20 0.01 250);
+  --secondary: oklch(0.97 0.00 0);
+  --secondary-foreground: oklch(0.35 0.01 250);
+  --muted: oklch(0.95 0.00 0);
+  --muted-foreground: oklch(0.55 0.01 250);
+  --accent: oklch(0.95 0.02 220);
+  --accent-foreground: oklch(0.20 0.08 250);
+  --destructive: oklch(0.55 0.22 25);
+  --destructive-foreground: oklch(0.98 0 0);
+  --border: oklch(0.90 0.00 0);
+  --input: oklch(0.90 0.00 0);
+  --ring: oklch(0.50 0.15 220);
+  --sidebar: oklch(0.98 0 0);
+  --sidebar-foreground: oklch(0.20 0.01 250);
+  --sidebar-accent: oklch(0.95 0.00 0);
+  --sidebar-accent-foreground: oklch(0.20 0.01 250);
+  --sidebar-border: oklch(0.90 0.00 0);
+  --sidebar-ring: oklch(0.50 0.15 220);
 }
 
 .dark {
-  --primary: var(--color-blue-700);
-  --primary-foreground: var(--color-blue-50);
-  --sidebar-primary: var(--color-blue-500);
-  --sidebar-primary-foreground: var(--color-blue-50);
-  --background: oklch(0.141 0.005 285.823);
-  --foreground: oklch(0.85 0.005 65);
-  --card: oklch(0.21 0.006 285.885);
-  --card-foreground: oklch(0.85 0.005 65);
-  --popover: oklch(0.21 0.006 285.885);
-  --popover-foreground: oklch(0.85 0.005 65);
-  --secondary: oklch(0.24 0.006 286.033);
-  --secondary-foreground: oklch(0.7 0.005 65);
-  --muted: oklch(0.274 0.006 286.033);
-  --muted-foreground: oklch(0.705 0.015 286.067);
-  --accent: oklch(0.274 0.006 286.033);
-  --accent-foreground:  oklch(0.92 0.005 65);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.488 0.243 264.376);
-  --chart-1: var(--color-blue-300);
-  --chart-2: var(--color-blue-500);
-  --chart-3: var(--color-blue-600);
-  --chart-4: var(--color-blue-700);
-  --chart-5: var(--color-blue-800);
-  --sidebar: oklch(0.21 0.006 285.885);
-  --sidebar-foreground: oklch(0.85 0.005 65);
-  --sidebar-accent: oklch(0.274 0.006 286.033);
-  --sidebar-accent-foreground:  oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.488 0.243 264.376);
+  --primary: #00A3E0;
+  --primary-foreground: #FFFFFF;
+  --sidebar-primary: #00A3E0;
+  --sidebar-primary-foreground: #FFFFFF;
+  --background: oklch(0.12 0.02 250);
+  --foreground: oklch(0.95 0.00 0);
+  --card: oklch(0.16 0.02 250);
+  --card-foreground: oklch(0.95 0.00 0);
+  --popover: oklch(0.16 0.02 250);
+  --popover-foreground: oklch(0.95 0.00 0);
+  --secondary: oklch(0.20 0.02 250);
+  --secondary-foreground: oklch(0.85 0.00 0);
+  --muted: oklch(0.22 0.02 250);
+  --muted-foreground: oklch(0.65 0.00 0);
+  --accent: oklch(0.22 0.04 220);
+  --accent-foreground: oklch(0.95 0.00 0);
+  --destructive: oklch(0.60 0.20 25);
+  --destructive-foreground: oklch(0.98 0 0);
+  --border: oklch(0.25 0.02 250);
+  --input: oklch(0.25 0.02 250);
+  --ring: oklch(0.60 0.18 220);
+  --chart-1: #00A3E0;
+  --chart-2: #00B34A;
+  --chart-3: #F59E0B;
+  --chart-4: #EC4899;
+  --chart-5: #8B5CF6;
+  --sidebar: oklch(0.14 0.02 250);
+  --sidebar-foreground: oklch(0.95 0.00 0);
+  --sidebar-accent: oklch(0.20 0.02 250);
+  --sidebar-accent-foreground: oklch(0.95 0.00 0);
+  --sidebar-border: oklch(0.25 0.02 250);
+  --sidebar-ring: oklch(0.60 0.18 220);
 }
 
 @layer base {
@@ -119,7 +162,28 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-family: 'DM Sans', sans-serif;
+    line-height: 1.6;
   }
+  
+  /* Typography Hierarchy - Corporate Brutalism */
+  h1 {
+    @apply text-4xl md:text-5xl font-bold tracking-tight;
+    color: var(--ba-dark-blue);
+  }
+  h2 {
+    @apply text-3xl md:text-4xl font-bold tracking-tight;
+    color: var(--ba-dark-blue);
+  }
+  h3 {
+    @apply text-xl md:text-2xl font-medium;
+    color: var(--ba-light-blue);
+  }
+  h4 {
+    @apply text-lg md:text-xl font-medium;
+    color: var(--ba-dark-blue);
+  }
+  
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
   [type="button"]:not(:disabled),
@@ -134,24 +198,11 @@
 }
 
 @layer components {
-  /**
-   * Custom container utility that centers content and adds responsive padding.
-   *
-   * This overrides Tailwind's default container behavior to:
-   * - Auto-center content (mx-auto)
-   * - Add responsive horizontal padding
-   * - Set max-width for large screens
-   *
-   * Usage: <div className="container">...</div>
-   *
-   * For custom widths, use max-w-* utilities directly:
-   * <div className="max-w-6xl mx-auto px-4">...</div>
-   */
   .container {
     width: 100%;
     margin-left: auto;
     margin-right: auto;
-    padding-left: 1rem; /* 16px - mobile padding */
+    padding-left: 1rem;
     padding-right: 1rem;
   }
 
@@ -162,16 +213,176 @@
 
   @media (min-width: 640px) {
     .container {
-      padding-left: 1.5rem; /* 24px - tablet padding */
+      padding-left: 1.5rem;
       padding-right: 1.5rem;
     }
   }
 
   @media (min-width: 1024px) {
     .container {
-      padding-left: 2rem; /* 32px - desktop padding */
+      padding-left: 2rem;
       padding-right: 2rem;
-      max-width: 1280px; /* Standard content width */
+      max-width: 1400px;
     }
+  }
+  
+  /* Corporate Brutalism Card Style */
+  .card-brutal {
+    @apply bg-white shadow-lg;
+    border-left: 4px solid var(--ba-dark-blue);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+  }
+  
+  .card-brutal:hover {
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+  }
+  
+  /* Tier Badge Styles */
+  .tier-1-badge {
+    background-color: var(--tier-1-bg);
+    color: var(--tier-1-text);
+    @apply px-3 py-1 text-sm font-semibold;
+  }
+  
+  .tier-2-badge {
+    background-color: var(--tier-2-bg);
+    color: var(--tier-2-text);
+    @apply px-3 py-1 text-sm font-semibold;
+  }
+  
+  .tier-3-badge {
+    background-color: var(--tier-3-bg);
+    color: var(--tier-3-text);
+    @apply px-3 py-1 text-sm font-semibold;
+  }
+  
+  /* Metric Counter Style */
+  .metric-counter {
+    @apply text-4xl md:text-5xl font-bold tabular-nums;
+    font-variant-numeric: tabular-nums;
+  }
+  
+  /* Hero Gradient */
+  .hero-gradient {
+    background: linear-gradient(135deg, var(--ba-dark-blue) 0%, var(--ba-light-blue) 100%);
+  }
+  
+  /* Data Grid */
+  .data-grid {
+    display: grid;
+    gap: 1rem;
+  }
+  
+  @media (min-width: 640px) {
+    .data-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  
+  @media (min-width: 1024px) {
+    .data-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  
+  @media (min-width: 1280px) {
+    .data-grid {
+      grid-template-columns: repeat(5, 1fr);
+    }
+  }
+  
+  /* Interactive Matrix Dot */
+  .matrix-dot {
+    @apply transition-transform duration-150 ease-out cursor-pointer;
+  }
+  
+  .matrix-dot:hover {
+    transform: scale(1.5);
+  }
+  
+  /* Scenario Button */
+  .scenario-btn {
+    @apply px-4 py-2 font-medium transition-all duration-200;
+    border: 2px solid var(--ba-dark-blue);
+  }
+  
+  .scenario-btn:hover {
+    background-color: var(--ba-dark-blue);
+    color: white;
+  }
+  
+  .scenario-btn.active {
+    background-color: var(--ba-dark-blue);
+    color: white;
+  }
+  
+  /* Slider Track */
+  .slider-track {
+    @apply h-2 rounded-none;
+    background-color: var(--ba-light-gray);
+  }
+  
+  .slider-thumb {
+    @apply w-4 h-4 rounded-none;
+    background-color: var(--ba-dark-blue);
+  }
+  
+  /* Quadrant Labels */
+  .quadrant-label {
+    @apply absolute text-xs font-semibold uppercase tracking-wider opacity-60;
+  }
+}
+
+@layer utilities {
+  /* BlueAlly Brand Utilities */
+  .bg-ba-dark-blue { background-color: var(--ba-dark-blue); }
+  .bg-ba-light-blue { background-color: var(--ba-light-blue); }
+  .bg-ba-green { background-color: var(--ba-green); }
+  .bg-ba-charcoal { background-color: var(--ba-charcoal); }
+  .bg-ba-light-gray { background-color: var(--ba-light-gray); }
+  
+  .text-ba-dark-blue { color: var(--ba-dark-blue); }
+  .text-ba-light-blue { color: var(--ba-light-blue); }
+  .text-ba-green { color: var(--ba-green); }
+  .text-ba-charcoal { color: var(--ba-charcoal); }
+  .text-ba-medium-gray { color: var(--ba-medium-gray); }
+  
+  .border-ba-dark-blue { border-color: var(--ba-dark-blue); }
+  .border-ba-light-blue { border-color: var(--ba-light-blue); }
+  .border-ba-green { border-color: var(--ba-green); }
+  
+  /* Cohort Color Utilities */
+  .bg-cohort-healthcare { background-color: var(--cohort-healthcare); }
+  .bg-cohort-industrial { background-color: var(--cohort-industrial); }
+  .bg-cohort-services { background-color: var(--cohort-services); }
+  .bg-cohort-consumer { background-color: var(--cohort-consumer); }
+  .bg-cohort-logistics { background-color: var(--cohort-logistics); }
+  
+  /* Animation Utilities */
+  .animate-count-up {
+    animation: countUp 1s ease-out forwards;
+  }
+  
+  @keyframes countUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  .animate-fade-in-up {
+    animation: fadeInUp 0.6s ease-out forwards;
+  }
+  
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  .animate-pulse-once {
+    animation: pulseOnce 0.5s ease-in-out;
+  }
+  
+  @keyframes pulseOnce {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.02); }
   }
 }
