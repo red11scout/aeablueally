@@ -134,6 +134,7 @@ export default function ImpactFeasibilityMatrix() {
   } = useCalculationStore();
   
   const [selectedCompany, setSelectedCompany] = useState<Company | null>(null);
+  const [hoveredCompany, setHoveredCompany] = useState<Company | null>(null);
   const [showFilters, setShowFilters] = useState(false);
   
   const filteredCompanies = useMemo(() => getFilteredCompanies(), [companies, filters]);
@@ -385,13 +386,14 @@ export default function ImpactFeasibilityMatrix() {
           initial={{ opacity: 0, scale: 0.95 }}
           animate={isInView ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.95 }}
           transition={{ duration: 0.6, delay: 0.2 }}
-          className="flex justify-center"
+          className="flex justify-center w-full"
         >
-          <div className="relative inline-block">
+          <div className="relative w-full max-w-2xl mx-auto">
             <svg 
-              width={matrixWidth} 
-              height={matrixHeight}
-              className="bg-white border border-gray-200"
+              width="100%"
+              height="auto"
+              className="bg-white border border-gray-200 w-full"
+              style={{ aspectRatio: `${matrixWidth}/${matrixHeight}` }}
               viewBox={`0 0 ${matrixWidth} ${matrixHeight}`}
             >
               {/* Quadrant backgrounds */}
@@ -524,25 +526,36 @@ export default function ImpactFeasibilityMatrix() {
               <text x={xScale(4)} y={yScale(3)} textAnchor="middle" className="text-xs font-bold fill-[#8B0000] uppercase tracking-wider">Foundation</text>
               
               {/* Company dots */}
-              {filteredCompanies.map((company, index) => (
-                <motion.g
-                  key={company.id}
-                  initial={{ opacity: 0, scale: 0 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: 0.3, delay: index * 0.02 }}
-                >
-                  <circle
-                    cx={xScale(company.feasibilityScore)}
-                    cy={yScale(company.impactScore)}
-                    r={selectedCompany?.id === company.id ? 10 : 7}
-                    fill={getCompanyColor(company)}
-                    stroke={selectedCompany?.id === company.id ? '#003B73' : 'white'}
-                    strokeWidth={selectedCompany?.id === company.id ? 3 : 2}
-                    className="matrix-dot cursor-pointer"
-                    onClick={() => handleCompanyClick(company)}
-                  />
-                </motion.g>
-              ))}
+              {filteredCompanies.map((company, index) => {
+                const isSelected = selectedCompany?.id === company.id;
+                const isHovered = hoveredCompany?.id === company.id;
+                const baseRadius = 7;
+                const radius = isSelected ? 10 : isHovered ? 9 : baseRadius;
+                const strokeWidth = isSelected ? 3 : isHovered ? 2.5 : 2;
+                
+                return (
+                  <motion.g
+                    key={company.id}
+                    initial={{ opacity: 0, scale: 0 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.3, delay: index * 0.02 }}
+                  >
+                    <circle
+                      cx={xScale(company.feasibilityScore)}
+                      cy={yScale(company.impactScore)}
+                      r={radius}
+                      fill={getCompanyColor(company)}
+                      stroke={isSelected ? '#003B73' : 'white'}
+                      strokeWidth={strokeWidth}
+                      className="matrix-dot cursor-pointer"
+                      style={{ transition: 'r 150ms ease-out, stroke-width 150ms ease-out' }}
+                      onClick={() => handleCompanyClick(company)}
+                      onMouseEnter={() => setHoveredCompany(company)}
+                      onMouseLeave={() => setHoveredCompany(null)}
+                    />
+                  </motion.g>
+                );
+              })}
             </svg>
             
             {/* Company Tooltip */}

@@ -293,11 +293,8 @@
   
   /* Interactive Matrix Dot */
   .matrix-dot {
-    @apply transition-transform duration-150 ease-out cursor-pointer;
-  }
-  
-  .matrix-dot:hover {
-    transform: scale(1.5);
+    @apply cursor-pointer;
+    transition: r 150ms ease-out, stroke-width 150ms ease-out;
   }
   
   /* Scenario Button */

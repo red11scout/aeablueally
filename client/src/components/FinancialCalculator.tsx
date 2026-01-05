@@ -310,14 +310,14 @@ export default function FinancialCalculator() {
                 <p className="text-sm text-ba-medium-gray mt-2">Combined across all tiers</p>
               </div>
               
-              <div className="bg-white p-6 border-l-4 border-ba-light-blue shadow-lg">
+              <div className="bg-white p-6 border-l-4 border-ba-light-blue shadow-lg overflow-hidden">
                 <div className="flex items-center gap-2 mb-2">
                   <DollarSign className="w-5 h-5 text-ba-light-blue" />
                   <span className="text-sm font-medium text-ba-medium-gray uppercase tracking-wider">Exit Value Range</span>
                 </div>
-                <div className="text-3xl md:text-4xl font-bold text-ba-dark-blue">
+                <div className="text-2xl md:text-3xl font-bold text-ba-dark-blue whitespace-nowrap">
                   <AnimatedValue value={calculatedMetrics.exitValueLow} prefix="$" suffix="M" />
-                  <span className="text-lg text-ba-medium-gray mx-1">-</span>
+                  <span className="text-base text-ba-medium-gray mx-1">-</span>
                   <AnimatedValue value={calculatedMetrics.exitValueHigh} prefix="$" suffix="M" />
                 </div>
                 <p className="text-sm text-ba-medium-gray mt-2">Over {assumptions.holdPeriod}-year hold period</p>
