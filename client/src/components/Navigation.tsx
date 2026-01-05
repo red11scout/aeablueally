@@ -49,12 +49,13 @@ export default function Navigation() {
             {/* Logo */}
             <a 
               href="#" 
-              className={`font-bold text-lg md:text-xl transition-colors ${
-                isScrolled ? 'text-ba-dark-blue' : 'text-white'
-              }`}
+              className="flex items-center"
             >
-              <span className="hidden sm:inline">AEA AI Transformation</span>
-              <span className="sm:hidden">AEA AI</span>
+              <img 
+                src={isScrolled ? "/images/blueally-logo-dark.png" : "/images/blueally-logo-white.png"}
+                alt="BlueAlly" 
+                className="h-8 md:h-10 transition-all duration-300"
+              />
             </a>
             
             {/* Desktop Navigation */}
