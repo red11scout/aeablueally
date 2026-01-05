@@ -56,10 +56,6 @@ export default function Footer() {
                 <span className="text-white/70">AI Opportunity</span>
                 <span className="font-bold">$1B+</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-white/70">Calculation Engine</span>
-                <span className="font-bold">HyperFormula</span>
-              </div>
             </div>
           </div>
         </div>
@@ -70,9 +66,15 @@ export default function Footer() {
             <p className="text-sm text-white/50">
               Interactive Executive Decision Platform
             </p>
-            <p className="text-sm text-white/50">
-              Powered by HyperFormula • Real-time calculations in &lt;16ms
-            </p>
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-white/50">Powered by</span>
+              <img 
+                src="/images/blueally-logo-white.png" 
+                alt="BlueAlly" 
+                className="h-6"
+              />
+              <span className="text-sm text-white/70 font-medium">AI</span>
+            </div>
           </div>
         </div>
       </div>

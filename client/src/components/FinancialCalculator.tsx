@@ -106,7 +106,7 @@ export default function FinancialCalculator() {
                 Financial Impact Calculator
               </h2>
               <p className="text-lg text-ba-charcoal max-w-2xl">
-                Model different scenarios by adjusting assumptions. All calculations update instantly using HyperFormula's deterministic engine.
+                Model different scenarios by adjusting assumptions. All calculations update instantly with real-time recalculation.
               </p>
             </div>
             
