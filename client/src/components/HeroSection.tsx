@@ -12,12 +12,14 @@ interface AnimatedCounterProps {
 
 function AnimatedCounter({ end, duration = 2, prefix = '', suffix = '', decimals = 0 }: AnimatedCounterProps) {
   const [count, setCount] = useState(0);
+  const [hasAnimated, setHasAnimated] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
+  const isInView = useInView(ref, { once: true, amount: 0.1 });
   
   useEffect(() => {
-    if (!isInView) return;
+    if (!isInView || hasAnimated) return;
     
+    setHasAnimated(true);
     const startTime = performance.now();
     const animate = (currentTime: number) => {
       const elapsed = currentTime - startTime;
@@ -35,7 +37,7 @@ function AnimatedCounter({ end, duration = 2, prefix = '', suffix = '', decimals
     };
     
     requestAnimationFrame(animate);
-  }, [end, duration, isInView]);
+  }, [end, duration, isInView, hasAnimated]);
   
   return (
     <span ref={ref} className="metric-counter">
