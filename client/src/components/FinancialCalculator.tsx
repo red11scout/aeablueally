@@ -1,6 +1,7 @@
-import { useRef, useState, useEffect } from 'react';
+import { useRef, useState, useEffect, useMemo } from 'react';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
 import { useCalculationStore } from '@/lib/calculationEngine';
+import { useFilter } from '@/contexts/FilterContext';
 import { Slider } from '@/components/ui/slider';
 import { Calculator, TrendingUp, DollarSign, Clock, ChevronRight, Info, BarChart3 } from 'lucide-react';
 import {
@@ -59,9 +60,67 @@ export default function FinancialCalculator() {
     assumptions,
     updateAssumption,
     selectedScenario,
-    setScenario,
-    calculatedMetrics
+    setScenario
   } = useCalculationStore();
+  
+  const { filteredCompanies } = useFilter();
+  
+  // Calculate metrics based on filtered companies
+  const calculatedMetrics = useMemo(() => {
+    const tier1Companies = filteredCompanies.filter(c => c.tier === 1);
+    const tier2Companies = filteredCompanies.filter(c => c.tier === 2);
+    const tier3Companies = filteredCompanies.filter(c => c.tier === 3);
+    
+    // Calculate revenue for each tier
+    const calculateRevenue = (companies: typeof filteredCompanies) => {
+      return companies.reduce((sum, c) => {
+        const rev = c.revenueEst;
+        if (rev.includes('B')) {
+          const match = rev.match(/[\d.]+/);
+          return sum + (match ? parseFloat(match[0]) * 1000 : 0);
+        } else if (rev.includes('M')) {
+          const match = rev.match(/[\d.]+/);
+          return sum + (match ? parseFloat(match[0]) : 0);
+        }
+        return sum;
+      }, 0);
+    };
+    
+    const tier1Revenue = calculateRevenue(tier1Companies);
+    const tier2Revenue = calculateRevenue(tier2Companies);
+    const tier3Revenue = calculateRevenue(tier3Companies);
+    
+    // AI value potential (% of revenue)
+    const tier1AiPotential = tier1Revenue * 0.05; // 5% of revenue
+    const tier2AiPotential = tier2Revenue * 0.035; // 3.5% of revenue
+    const tier3AiPotential = tier3Revenue * 0.02; // 2% of revenue
+    
+    // Apply capture rate and EBITDA margin
+    const tier1EbitdaImpact = tier1AiPotential * assumptions.captureRate * assumptions.ebitdaMargin;
+    const tier2EbitdaImpact = tier2AiPotential * assumptions.captureRate * assumptions.ebitdaMargin;
+    const tier3EbitdaImpact = tier3AiPotential * assumptions.captureRate * assumptions.ebitdaMargin;
+    const totalEbitdaImpact = tier1EbitdaImpact + tier2EbitdaImpact + tier3EbitdaImpact;
+    
+    // Exit value calculation
+    const baseMultiple = 10;
+    const exitValueLow = totalEbitdaImpact * assumptions.holdPeriod * baseMultiple;
+    const exitValueHigh = totalEbitdaImpact * assumptions.holdPeriod * baseMultiple * assumptions.exitMultipleLift;
+    
+    return {
+      tier1Count: tier1Companies.length,
+      tier2Count: tier2Companies.length,
+      tier3Count: tier3Companies.length,
+      tier1Revenue: Math.round(tier1Revenue),
+      tier2Revenue: Math.round(tier2Revenue),
+      tier3Revenue: Math.round(tier3Revenue),
+      tier1EbitdaImpact: Math.round(tier1EbitdaImpact),
+      tier2EbitdaImpact: Math.round(tier2EbitdaImpact),
+      tier3EbitdaImpact: Math.round(tier3EbitdaImpact),
+      totalEbitdaImpact: Math.round(totalEbitdaImpact),
+      exitValueLow: Math.round(exitValueLow),
+      exitValueHigh: Math.round(exitValueHigh)
+    };
+  }, [filteredCompanies, assumptions]);
   
   const [showDetails, setShowDetails] = useState(false);
   const [lastUpdateTime, setLastUpdateTime] = useState<number | null>(null);

@@ -1,6 +1,15 @@
 import { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
-import { cohortStrategies, cohortColors } from '@/lib/portfolioData';
+import { cohortStrategies } from '@/lib/portfolioData';
+
+// Cohort color configuration
+const cohortColors: Record<string, string> = {
+  'Healthcare': '#3B82F6',
+  'Industrial': '#8B5CF6',
+  'Services': '#EC4899',
+  'Consumer': '#F97316',
+  'Logistics': '#06B6D4'
+};
 import { Users, Layers, Zap, Share2 } from 'lucide-react';
 
 interface CohortCardProps {

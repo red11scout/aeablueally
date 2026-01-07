@@ -1,7 +1,24 @@
 import { useRef, useState, useCallback, useMemo } from 'react';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
 import { useCalculationStore } from '@/lib/calculationEngine';
-import { tierColors, cohortColors, Company } from '@/lib/portfolioData';
+import { useFilter } from '@/contexts/FilterContext';
+import { Company } from '@/lib/portfolioData';
+
+// Tier color configuration
+const tierColors: Record<1 | 2 | 3, { bg: string; text: string; label: string }> = {
+  1: { bg: '#DCFCE7', text: '#22C55E', label: 'Tier 1: Champions' },
+  2: { bg: '#FEF3C7', text: '#F59E0B', label: 'Tier 2: High Potential' },
+  3: { bg: '#FEE2E2', text: '#EF4444', label: 'Tier 3: Foundation' }
+};
+
+// Cohort color configuration
+const cohortColors: Record<string, string> = {
+  'Healthcare': '#3B82F6',
+  'Industrial': '#8B5CF6',
+  'Services': '#EC4899',
+  'Consumer': '#F97316',
+  'Logistics': '#06B6D4'
+};
 import { X, Filter, Palette, Info, ChevronDown, ChevronUp } from 'lucide-react';
 import { Slider } from '@/components/ui/slider';
 import {
@@ -123,21 +140,28 @@ export default function ImpactFeasibilityMatrix() {
   const isInView = useInView(sectionRef, { once: true, margin: "-100px" });
   
   const { 
-    companies, 
     colorBy, 
     setColorBy, 
     filters, 
     setFilter, 
-    updateCompanyScore,
-    getFilteredCompanies,
-    calculatedMetrics
+    updateCompanyScore
   } = useCalculationStore();
+  
+  const { filteredCompanies, allCompanies } = useFilter();
   
   const [selectedCompany, setSelectedCompany] = useState<Company | null>(null);
   const [hoveredCompany, setHoveredCompany] = useState<Company | null>(null);
   const [showFilters, setShowFilters] = useState(false);
   
-  const filteredCompanies = useMemo(() => getFilteredCompanies(), [companies, filters]);
+  // Calculate metrics for the filtered companies
+  const calculatedMetrics = useMemo(() => {
+    const tier1 = filteredCompanies.filter(c => c.tier === 1);
+    const champions = filteredCompanies.filter(c => c.quadrant === 'Champion');
+    return {
+      championCount: champions.length,
+      totalCompanies: filteredCompanies.length
+    };
+  }, [filteredCompanies]);
   
   // Matrix dimensions
   const matrixWidth = 600;
@@ -165,9 +189,9 @@ export default function ImpactFeasibilityMatrix() {
   }, [colorBy]);
   
   // Get unique values for filters
-  const uniqueCohorts = Array.from(new Set(companies.map(c => c.cohort)));
-  const uniqueInvestmentGroups = Array.from(new Set(companies.map(c => c.investmentGroup)));
-  const uniqueIndustries = Array.from(new Set(companies.map(c => c.industry)));
+  const uniqueCohorts: string[] = Array.from(new Set(allCompanies.map(c => c.cohort)));
+  const uniqueInvestmentGroups: string[] = Array.from(new Set(allCompanies.map(c => c.investmentGroup)));
+  const uniqueIndustries: string[] = Array.from(new Set(allCompanies.map(c => c.industry)));
   
   const handleCompanyClick = (company: Company) => {
     setSelectedCompany(selectedCompany?.id === company.id ? null : company);
@@ -205,7 +229,7 @@ export default function ImpactFeasibilityMatrix() {
             {/* Quick Stats */}
             <div className="flex gap-4">
               <div className="text-center px-4 py-2 bg-ba-light-gray">
-                <div className="text-2xl font-bold text-ba-dark-blue">{calculatedMetrics.championsCount}</div>
+                <div className="text-2xl font-bold text-ba-dark-blue">{calculatedMetrics.championCount}</div>
                 <div className="text-xs text-ba-medium-gray uppercase tracking-wider">Champions</div>
               </div>
               <div className="text-center px-4 py-2 bg-ba-light-gray">

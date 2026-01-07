@@ -1,7 +1,14 @@
 import { useRef, useState } from 'react';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
-import { useCalculationStore } from '@/lib/calculationEngine';
-import { tierColors, Company } from '@/lib/portfolioData';
+import { useFilter } from '@/contexts/FilterContext';
+import { Company } from '@/lib/portfolioData';
+
+// Tier color configuration
+const tierColors: Record<1 | 2 | 3, { bg: string; text: string; border: string }> = {
+  1: { bg: '#DCFCE7', text: '#166534', border: '#22C55E' },
+  2: { bg: '#FEF3C7', text: '#92400E', border: '#F59E0B' },
+  3: { bg: '#FEE2E2', text: '#991B1B', border: '#EF4444' }
+};
 import { ChevronDown, ChevronUp, Building2, TrendingUp, Users, Sparkles } from 'lucide-react';
 
 interface TierCardProps {
@@ -159,7 +166,7 @@ export default function TierBreakdown() {
   const sectionRef = useRef<HTMLElement>(null);
   const isInView = useInView(sectionRef, { once: true, margin: "-100px" });
   
-  const { companies } = useCalculationStore();
+  const { filteredCompanies: companies } = useFilter();
   
   const tier1Companies = companies.filter(c => c.tier === 1);
   const tier2Companies = companies.filter(c => c.tier === 2);

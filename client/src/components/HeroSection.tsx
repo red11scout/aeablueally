@@ -1,6 +1,7 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef, useMemo } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { ArrowDown, TrendingUp, Building2, Sparkles } from 'lucide-react';
+import { useFilter } from '@/contexts/FilterContext';
 
 interface AnimatedCounterProps {
   end: number;
@@ -38,6 +39,12 @@ function AnimatedCounter({ end, duration = 2, prefix = '', suffix = '', decimals
     
     requestAnimationFrame(animate);
   }, [end, duration, isInView, hasAnimated]);
+  
+  // Reset animation when end value changes
+  useEffect(() => {
+    setHasAnimated(false);
+    setCount(0);
+  }, [end]);
   
   return (
     <span ref={ref} className="metric-counter">
@@ -80,6 +87,56 @@ function MetricCard({ value, label, sublabel, prefix = '', suffix = '', icon, de
 
 export default function HeroSection() {
   const [showCTA, setShowCTA] = useState(false);
+  const { filteredCompanies, selectedGroups } = useFilter();
+  
+  // Calculate dynamic metrics based on filtered companies
+  const metrics = useMemo(() => {
+    const totalCompanies = filteredCompanies.length;
+    const aiReadyCompanies = filteredCompanies.filter(c => c.tier === 1 || c.tier === 2).length;
+    
+    // Calculate estimated revenue
+    const totalRevenue = filteredCompanies.reduce((sum, c) => {
+      const rev = c.revenueEst;
+      if (rev.includes('B')) {
+        const match = rev.match(/[\d.]+/);
+        return sum + (match ? parseFloat(match[0]) * 1000 : 0);
+      } else if (rev.includes('M')) {
+        const match = rev.match(/[\d.]+/);
+        return sum + (match ? parseFloat(match[0]) : 0);
+      }
+      return sum;
+    }, 0);
+    
+    // Format revenue string
+    const revenueStr = totalRevenue >= 1000 
+      ? `$${(totalRevenue / 1000).toFixed(0)}B` 
+      : `$${totalRevenue.toFixed(0)}M`;
+    
+    // Calculate AI readiness percentage
+    const aiReadyPercent = totalCompanies > 0 
+      ? Math.round((aiReadyCompanies / totalCompanies) * 100) 
+      : 0;
+    
+    // Get selected group names for display
+    const groupNames = Array.from(selectedGroups).map(g => {
+      if (g === 'Middle Market Private Equity') return 'Middle Market';
+      if (g === 'Small Business Private Equity') return 'Small Business';
+      return g;
+    });
+    
+    const groupLabel = selectedGroups.size === 3 
+      ? 'Across all investment groups' 
+      : `${groupNames.join(', ')}`;
+    
+    return {
+      totalCompanies,
+      aiReadyCompanies,
+      totalRevenue,
+      revenueStr,
+      aiReadyPercent,
+      groupLabel
+    };
+  }, [filteredCompanies, selectedGroups]);
   
   useEffect(() => {
     const timer = setTimeout(() => setShowCTA(true), 2500);
@@ -131,7 +188,7 @@ export default function HeroSection() {
           transition={{ duration: 0.8, delay: 0.5 }}
           className="text-4xl md:text-6xl lg:text-7xl font-bold text-white mb-6 max-w-4xl leading-tight"
         >
-          <span className="block">54 Companies. $21B Revenue.</span>
+          <span className="block">{metrics.totalCompanies} Companies. {metrics.revenueStr} Revenue.</span>
           <span className="block mt-2 bg-gradient-to-r from-[#00A3E0] to-[#00B34A] bg-clip-text text-transparent">
             $1B+ AI Opportunity.
           </span>
@@ -150,16 +207,16 @@ export default function HeroSection() {
         {/* Metrics Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-12 max-w-4xl">
           <MetricCard
-            value={54}
+            value={metrics.totalCompanies}
             label="Portfolio Companies"
-            sublabel="Across 4 investment groups"
+            sublabel={metrics.groupLabel}
             icon={<Building2 className="w-5 h-5" />}
             delay={0}
           />
           <MetricCard
-            value={24}
+            value={metrics.aiReadyCompanies}
             label="AI-Ready Today"
-            sublabel="44% with active initiatives"
+            sublabel={`${metrics.aiReadyPercent}% with active initiatives`}
             suffix="+"
             icon={<Sparkles className="w-5 h-5" />}
             delay={0.1}

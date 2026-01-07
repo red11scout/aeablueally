@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
+import InvestmentGroupFilter from './InvestmentGroupFilter';
 
 const navItems = [
   { label: 'Overview', href: '#imperative-section' },
@@ -73,17 +74,25 @@ export default function Navigation() {
                   {item.label}
                 </button>
               ))}
+              
+              {/* Investment Group Filter */}
+              <div className="ml-2 pl-2 border-l border-current/20">
+                <InvestmentGroupFilter isScrolled={isScrolled} />
+              </div>
             </div>
             
-            {/* Mobile Menu Button */}
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className={`md:hidden p-2 transition-colors ${
-                isScrolled ? 'text-ba-dark-blue' : 'text-white'
-              }`}
-            >
-              {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
+            {/* Mobile: Filter + Menu Button */}
+            <div className="flex items-center gap-2 md:hidden">
+              <InvestmentGroupFilter isScrolled={isScrolled} />
+              <button
+                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                className={`p-2 transition-colors ${
+                  isScrolled ? 'text-ba-dark-blue' : 'text-white'
+                }`}
+              >
+                {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              </button>
+            </div>
           </div>
         </div>
       </motion.nav>
