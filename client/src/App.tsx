@@ -5,7 +5,9 @@ import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { FilterProvider } from "./contexts/FilterContext";
+import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import Home from "./pages/Home";
+import LoginScreen from "./components/LoginScreen";
 
 
 function Router() {
@@ -16,6 +18,24 @@ function Router() {
       {/* Final fallback route */}
       <Route component={NotFound} />
     </Switch>
+  );
+}
+
+// Protected app wrapper that shows login screen if not authenticated
+function ProtectedApp() {
+  const { isAuthenticated } = useAuth();
+
+  if (!isAuthenticated) {
+    return <LoginScreen />;
+  }
+
+  return (
+    <FilterProvider>
+      <TooltipProvider>
+        <Toaster />
+        <Router />
+      </TooltipProvider>
+    </FilterProvider>
   );
 }
 
@@ -31,12 +51,9 @@ function App() {
         defaultTheme="light"
         // switchable
       >
-        <FilterProvider>
-          <TooltipProvider>
-            <Toaster />
-            <Router />
-          </TooltipProvider>
-        </FilterProvider>
+        <AuthProvider>
+          <ProtectedApp />
+        </AuthProvider>
       </ThemeProvider>
     </ErrorBoundary>
   );
