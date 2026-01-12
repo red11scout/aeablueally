@@ -1,7 +1,10 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, FileText } from 'lucide-react';
+import { useLocation } from 'wouter';
 import InvestmentGroupFilter from './InvestmentGroupFilter';
+import { useFilter } from '@/contexts/FilterContext';
+import { Button } from '@/components/ui/button';
 
 const navItems = [
   { label: 'Overview', href: '#imperative-section' },
@@ -15,6 +18,21 @@ const navItems = [
 export default function Navigation() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [, navigate] = useLocation();
+  const { selectedGroups } = useFilter();
+  
+  // Generate report URL with current filter state
+  const generateReportUrl = () => {
+    const groupsParam = Array.from(selectedGroups).join(',');
+    const dateParam = new Date().toISOString().split('T')[0];
+    return `/report?groups=${encodeURIComponent(groupsParam)}&date=${dateParam}`;
+  };
+  
+  const handleGenerateReport = () => {
+    const reportUrl = generateReportUrl();
+    navigate(reportUrl);
+    setIsMobileMenuOpen(false);
+  };
   
   useEffect(() => {
     const handleScroll = () => {
@@ -79,6 +97,20 @@ export default function Navigation() {
               <div className="ml-2 pl-2 border-l border-current/20">
                 <InvestmentGroupFilter isScrolled={isScrolled} />
               </div>
+              
+              {/* Generate Report Button */}
+              <Button
+                onClick={handleGenerateReport}
+                size="sm"
+                className={`ml-3 gap-2 ${
+                  isScrolled 
+                    ? 'bg-ba-dark-blue text-white hover:bg-ba-dark-blue/90' 
+                    : 'bg-white text-ba-dark-blue hover:bg-white/90'
+                }`}
+              >
+                <FileText className="w-4 h-4" />
+                Report
+              </Button>
             </div>
             
             {/* Mobile: Filter + Menu Button */}
@@ -118,6 +150,15 @@ export default function Navigation() {
                     {item.label}
                   </button>
                 ))}
+                
+                {/* Mobile Generate Report Button */}
+                <button
+                  onClick={handleGenerateReport}
+                  className="px-4 py-3 text-left text-ba-dark-blue font-semibold hover:bg-ba-light-gray transition-colors flex items-center gap-2 border-t border-gray-200 mt-2 pt-4"
+                >
+                  <FileText className="w-4 h-4" />
+                  Generate Report
+                </button>
               </div>
             </div>
           </motion.div>

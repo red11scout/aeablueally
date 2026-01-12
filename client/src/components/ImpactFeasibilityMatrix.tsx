@@ -592,7 +592,46 @@ export default function ImpactFeasibilityMatrix() {
               })}
             </svg>
             
-            {/* Company Tooltip */}
+            {/* Hover Tooltip - shows company info on hover */}
+            <AnimatePresence>
+              {hoveredCompany && !selectedCompany && (
+                <motion.div 
+                  initial={{ opacity: 0, y: 5 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 5 }}
+                  transition={{ duration: 0.15 }}
+                  className="absolute z-40 bg-ba-dark-blue text-white px-3 py-2 rounded-lg shadow-xl pointer-events-none"
+                  style={{
+                    left: `${(xScale(hoveredCompany.feasibilityScore) / matrixWidth) * 100}%`,
+                    top: `${(yScale(hoveredCompany.impactScore) / matrixHeight) * 100}%`,
+                    transform: 'translate(-50%, -100%) translateY(-15px)',
+                    minWidth: '200px',
+                    maxWidth: '280px'
+                  }}
+                >
+                  <div className="text-sm font-bold mb-1">{hoveredCompany.company}</div>
+                  <div className="text-xs text-ba-light-blue mb-1">
+                    {tierColors[hoveredCompany.tier].label} • {hoveredCompany.cohort}
+                  </div>
+                  <div className="flex gap-4 text-xs">
+                    <span>Impact: <strong>{hoveredCompany.impactScore.toFixed(1)}</strong></span>
+                    <span>Feasibility: <strong>{hoveredCompany.feasibilityScore.toFixed(1)}</strong></span>
+                  </div>
+                  <div className="text-xs text-gray-300 mt-1">
+                    {hoveredCompany.aiReadinessSignal}
+                  </div>
+                  <div className="text-xs text-ba-light-blue mt-2 border-t border-ba-light-blue/30 pt-1">
+                    Click to edit scores
+                  </div>
+                  {/* Arrow pointer */}
+                  <div className="absolute left-1/2 bottom-0 transform -translate-x-1/2 translate-y-full">
+                    <div className="w-0 h-0 border-l-8 border-r-8 border-t-8 border-transparent border-t-ba-dark-blue"></div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+            
+            {/* Click-to-Edit Tooltip */}
             <AnimatePresence>
               {selectedCompany && (
                 <div 
