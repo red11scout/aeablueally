@@ -108,26 +108,11 @@ function CompanyTooltip({ company, onClose, onUpdateScore }: CompanyTooltipProps
         </div>
       </div>
       
-      <div className="mt-4 pt-4 border-t border-gray-100">
-        <div className="grid grid-cols-2 gap-3 text-sm">
-          <div>
-            <span className="text-ba-medium-gray">Priority Score</span>
-            <p className="font-bold text-ba-dark-blue">{company.priorityScore.toFixed(1)}</p>
-          </div>
-          <div>
-            <span className="text-ba-medium-gray">Quadrant</span>
-            <p className="font-bold text-ba-dark-blue">{company.quadrant}</p>
-          </div>
-          <div>
-            <span className="text-ba-medium-gray">Revenue</span>
-            <p className="font-bold text-ba-dark-blue">{company.revenueEst}</p>
-          </div>
-          <div>
-            <span className="text-ba-medium-gray">Cohort</span>
-            <p className="font-bold text-ba-dark-blue">{company.cohort}</p>
-          </div>
-        </div>
-        <p className="mt-3 text-xs text-ba-medium-gray">
+      <div className="mt-4 pt-4 border-t border-gray-200">
+        <p className="text-xs text-ba-medium-gray">
+          <strong>Revenue:</strong> {company.revenueEst} | <strong>Employees:</strong> {company.employeesEst}
+        </p>
+        <p className="text-xs text-ba-medium-gray mt-1">
           <strong>AI Signal:</strong> {company.aiReadinessSignal}
         </p>
       </div>
@@ -155,7 +140,6 @@ export default function ImpactFeasibilityMatrix() {
   
   // Calculate metrics for the filtered companies
   const calculatedMetrics = useMemo(() => {
-    const tier1 = filteredCompanies.filter(c => c.tier === 1);
     const champions = filteredCompanies.filter(c => c.quadrant === 'Champion');
     return {
       championCount: champions.length,
@@ -170,38 +154,48 @@ export default function ImpactFeasibilityMatrix() {
   const plotWidth = matrixWidth - padding.left - padding.right;
   const plotHeight = matrixHeight - padding.top - padding.bottom;
   
-  // Scale functions
+  // Axis range: 4-10 with threshold at 7 (center) for equal quadrants
+  const axisMin = 4;
+  const axisMax = 10;
+  const axisRange = axisMax - axisMin; // 6
+  const threshold = 7; // Center of 4-10 range
+  
+  // Scale functions - map score values to pixel positions
   const xScale = useCallback((value: number) => {
-    return padding.left + ((value - 1) / 9) * plotWidth;
-  }, [plotWidth, padding.left]);
+    // Clamp values to axis range
+    const clampedValue = Math.max(axisMin, Math.min(axisMax, value));
+    return padding.left + ((clampedValue - axisMin) / axisRange) * plotWidth;
+  }, [plotWidth, padding.left, axisMin, axisRange]);
   
   const yScale = useCallback((value: number) => {
-    return padding.top + plotHeight - ((value - 1) / 9) * plotHeight;
-  }, [plotHeight, padding.top]);
+    // Clamp values to axis range
+    const clampedValue = Math.max(axisMin, Math.min(axisMax, value));
+    return padding.top + plotHeight - ((clampedValue - axisMin) / axisRange) * plotHeight;
+  }, [plotHeight, padding.top, axisMin, axisRange]);
   
-  // Get color for company
+  // Get unique values for filters from ALL companies (not just filtered)
+  const uniqueTiers = useMemo(() => Array.from(new Set(allCompanies.map(c => c.tier))).sort(), [allCompanies]);
+  const uniqueCohorts = useMemo(() => Array.from(new Set(allCompanies.map(c => c.cohort))).sort(), [allCompanies]);
+  const uniqueInvestmentGroups = useMemo(() => Array.from(new Set(allCompanies.map(c => c.investmentGroup))).sort(), [allCompanies]);
+  const uniqueIndustries = useMemo(() => Array.from(new Set(allCompanies.map(c => c.industry))).sort(), [allCompanies]);
+  
   const getCompanyColor = useCallback((company: Company) => {
     if (colorBy === 'tier') {
       return tierColors[company.tier].text;
     } else {
-      return cohortColors[company.cohort];
+      return cohortColors[company.cohort] || '#6B7280';
     }
   }, [colorBy]);
   
-  // Get unique values for filters
-  const uniqueCohorts: string[] = Array.from(new Set(allCompanies.map(c => c.cohort)));
-  const uniqueInvestmentGroups: string[] = Array.from(new Set(allCompanies.map(c => c.investmentGroup)));
-  const uniqueIndustries: string[] = Array.from(new Set(allCompanies.map(c => c.industry)));
+  const handleCompanyClick = useCallback((company: Company) => {
+    setSelectedCompany(prev => prev?.id === company.id ? null : company);
+  }, []);
   
-  const handleCompanyClick = (company: Company) => {
-    setSelectedCompany(selectedCompany?.id === company.id ? null : company);
-  };
-  
-  const handleScoreUpdate = (field: 'impactScore' | 'feasibilityScore', value: number) => {
+  const handleScoreUpdate = useCallback((field: 'impactScore' | 'feasibilityScore', value: number) => {
     if (selectedCompany) {
       updateCompanyScore(selectedCompany.id, field, value);
     }
-  };
+  }, [selectedCompany, updateCompanyScore]);
   
   return (
     <section 
@@ -420,125 +414,69 @@ export default function ImpactFeasibilityMatrix() {
               style={{ aspectRatio: `${matrixWidth}/${matrixHeight}` }}
               viewBox={`0 0 ${matrixWidth} ${matrixHeight}`}
             >
-              {/* Quadrant backgrounds based on scoring methodology:
-                  Champions: Impact ≥8, Feasibility ≥8
-                  Quick Wins: Impact 6-8, Feasibility ≥7.5 (but not Champion)
-                  Strategic: Impact ≥7, Feasibility 6-7.5 (high impact, lower feasibility)
-                  Foundation: Impact <7 OR Feasibility <6
-              */}
-              {/* Champion (top-right): Impact ≥8, Feasibility ≥8 */}
+              {/* Four equal quadrant backgrounds with threshold at 7 (center of 4-10 range) */}
+              {/* Strategic (top-left): High Impact, Lower Feasibility */}
               <rect
-                x={xScale(8)}
+                x={padding.left}
                 y={padding.top}
-                width={padding.left + plotWidth - xScale(8)}
-                height={yScale(8) - padding.top}
-                fill="#C6EFCE"
+                width={plotWidth / 2}
+                height={plotHeight / 2}
+                fill="#FFEB9C"
                 fillOpacity={0.4}
               />
-              {/* Quick Win (right side, below champion): Feasibility ≥7.5, Impact <8 */}
+              {/* Champions (top-right): High Impact, High Feasibility */}
               <rect
-                x={xScale(7.5)}
-                y={yScale(8)}
-                width={padding.left + plotWidth - xScale(7.5)}
-                height={yScale(6) - yScale(8)}
+                x={padding.left + plotWidth / 2}
+                y={padding.top}
+                width={plotWidth / 2}
+                height={plotHeight / 2}
+                fill="#C6EFCE"
+                fillOpacity={0.5}
+              />
+              {/* Foundation (bottom-left): Lower Impact, Lower Feasibility */}
+              <rect
+                x={padding.left}
+                y={padding.top + plotHeight / 2}
+                width={plotWidth / 2}
+                height={plotHeight / 2}
+                fill="#FFC7CE"
+                fillOpacity={0.4}
+              />
+              {/* Quick Wins (bottom-right): Lower Impact, High Feasibility */}
+              <rect
+                x={padding.left + plotWidth / 2}
+                y={padding.top + plotHeight / 2}
+                width={plotWidth / 2}
+                height={plotHeight / 2}
                 fill="#00A3E0"
-                fillOpacity={0.2}
-              />
-              {/* Strategic (left of champion, high impact): Impact ≥7, Feasibility <8 */}
-              <rect
-                x={xScale(6)}
-                y={padding.top}
-                width={xScale(8) - xScale(6)}
-                height={yScale(7) - padding.top}
-                fill="#FFEB9C"
-                fillOpacity={0.3}
-              />
-              {/* Foundation (bottom-left): Impact <7 OR Feasibility <6 */}
-              <rect
-                x={padding.left}
-                y={yScale(7)}
-                width={xScale(6) - padding.left}
-                height={padding.top + plotHeight - yScale(7)}
-                fill="#FFC7CE"
-                fillOpacity={0.3}
-              />
-              {/* Additional Foundation area - low feasibility */}
-              <rect
-                x={padding.left}
-                y={padding.top}
-                width={xScale(6) - padding.left}
-                height={yScale(7) - padding.top}
-                fill="#FFC7CE"
                 fillOpacity={0.2}
               />
               
               {/* Grid lines */}
-              {[2, 4, 6, 8, 10].map(value => (
+              {[4, 5, 6, 7, 8, 9, 10].map(value => (
                 <g key={`grid-${value}`}>
                   <line
                     x1={xScale(value)}
                     y1={padding.top}
                     x2={xScale(value)}
                     y2={padding.top + plotHeight}
-                    stroke="#E5E5E5"
-                    strokeDasharray="4,4"
+                    stroke={value === threshold ? "#003B73" : "#E5E5E5"}
+                    strokeWidth={value === threshold ? 2 : 1}
+                    strokeDasharray={value === threshold ? "8,4" : "4,4"}
+                    opacity={value === threshold ? 0.6 : 1}
                   />
                   <line
                     x1={padding.left}
                     y1={yScale(value)}
                     x2={padding.left + plotWidth}
                     y2={yScale(value)}
-                    stroke="#E5E5E5"
-                    strokeDasharray="4,4"
+                    stroke={value === threshold ? "#003B73" : "#E5E5E5"}
+                    strokeWidth={value === threshold ? 2 : 1}
+                    strokeDasharray={value === threshold ? "8,4" : "4,4"}
+                    opacity={value === threshold ? 0.6 : 1}
                   />
                 </g>
               ))}
-              
-              {/* Threshold lines for quadrant boundaries */}
-              {/* Vertical line at Feasibility = 8 (Champion boundary) */}
-              <line
-                x1={xScale(8)}
-                y1={padding.top}
-                x2={xScale(8)}
-                y2={padding.top + plotHeight}
-                stroke="#003B73"
-                strokeWidth={2}
-                strokeDasharray="8,4"
-                opacity={0.4}
-              />
-              {/* Horizontal line at Impact = 8 (Champion boundary) */}
-              <line
-                x1={padding.left}
-                y1={yScale(8)}
-                x2={padding.left + plotWidth}
-                y2={yScale(8)}
-                stroke="#003B73"
-                strokeWidth={2}
-                strokeDasharray="8,4"
-                opacity={0.4}
-              />
-              {/* Vertical line at Feasibility = 7.5 (Quick Win boundary) */}
-              <line
-                x1={xScale(7.5)}
-                y1={yScale(8)}
-                x2={xScale(7.5)}
-                y2={padding.top + plotHeight}
-                stroke="#00A3E0"
-                strokeWidth={1}
-                strokeDasharray="4,4"
-                opacity={0.5}
-              />
-              {/* Horizontal line at Impact = 7 (Strategic/Foundation boundary) */}
-              <line
-                x1={padding.left}
-                y1={yScale(7)}
-                x2={xScale(8)}
-                y2={yScale(7)}
-                stroke="#9C5700"
-                strokeWidth={1}
-                strokeDasharray="4,4"
-                opacity={0.5}
-              />
               
               {/* Axis labels */}
               <text
@@ -559,14 +497,15 @@ export default function ImpactFeasibilityMatrix() {
                 Impact Score →
               </text>
               
-              {/* Axis ticks */}
-              {[2, 4, 6, 8, 10].map(value => (
+              {/* Axis ticks - showing 4, 5, 6, 7, 8, 9, 10 */}
+              {[4, 5, 6, 7, 8, 9, 10].map(value => (
                 <g key={`tick-${value}`}>
                   <text
                     x={xScale(value)}
                     y={padding.top + plotHeight + 20}
                     textAnchor="middle"
                     className="text-xs fill-ba-medium-gray"
+                    fontWeight={value === threshold ? 'bold' : 'normal'}
                   >
                     {value}
                   </text>
@@ -575,21 +514,50 @@ export default function ImpactFeasibilityMatrix() {
                     y={yScale(value) + 4}
                     textAnchor="end"
                     className="text-xs fill-ba-medium-gray"
+                    fontWeight={value === threshold ? 'bold' : 'normal'}
                   >
                     {value}
                   </text>
                 </g>
               ))}
               
-              {/* Quadrant labels - positioned based on actual quadrant boundaries */}
-              {/* Champions: Impact ≥8, Feasibility ≥8 (top-right corner) */}
-              <text x={xScale(8) + 10} y={padding.top + 20} textAnchor="start" className="text-xs font-bold fill-[#006400] uppercase tracking-wider">Champions</text>
-              {/* Quick Wins: Feasibility ≥7.5, Impact 6-8 (right side, middle-bottom) */}
-              <text x={xScale(7.5) + 10} y={yScale(7)} textAnchor="start" className="text-xs font-bold fill-[#0077A3] uppercase tracking-wider">Quick Wins</text>
-              {/* Strategic: Impact ≥7, Feasibility 6-8 (center-top area) */}
-              <text x={xScale(7)} y={padding.top + 20} textAnchor="middle" className="text-xs font-bold fill-[#9C5700] uppercase tracking-wider">Strategic</text>
-              {/* Foundation: Impact <7 OR Feasibility <6 (bottom-left area) */}
-              <text x={padding.left + 20} y={padding.top + plotHeight - 15} textAnchor="start" className="text-xs font-bold fill-[#8B0000] uppercase tracking-wider">Foundation</text>
+              {/* Quadrant labels - centered in each quadrant */}
+              {/* Strategic (top-left) */}
+              <text 
+                x={padding.left + plotWidth * 0.25} 
+                y={padding.top + plotHeight * 0.15} 
+                textAnchor="middle" 
+                className="text-sm font-bold fill-[#9C5700] uppercase tracking-wider"
+              >
+                Strategic
+              </text>
+              {/* Champions (top-right) */}
+              <text 
+                x={padding.left + plotWidth * 0.75} 
+                y={padding.top + plotHeight * 0.15} 
+                textAnchor="middle" 
+                className="text-sm font-bold fill-[#006400] uppercase tracking-wider"
+              >
+                Champions
+              </text>
+              {/* Foundation (bottom-left) */}
+              <text 
+                x={padding.left + plotWidth * 0.25} 
+                y={padding.top + plotHeight * 0.85} 
+                textAnchor="middle" 
+                className="text-sm font-bold fill-[#8B0000] uppercase tracking-wider"
+              >
+                Foundation
+              </text>
+              {/* Quick Wins (bottom-right) */}
+              <text 
+                x={padding.left + plotWidth * 0.75} 
+                y={padding.top + plotHeight * 0.85} 
+                textAnchor="middle" 
+                className="text-sm font-bold fill-[#0077A3] uppercase tracking-wider"
+              >
+                Quick Wins
+              </text>
               
               {/* Company dots */}
               {filteredCompanies.map((company, index) => {
@@ -630,8 +598,8 @@ export default function ImpactFeasibilityMatrix() {
                 <div 
                   className="absolute"
                   style={{
-                    left: xScale(selectedCompany.feasibilityScore),
-                    top: yScale(selectedCompany.impactScore),
+                    left: `${(xScale(selectedCompany.feasibilityScore) / matrixWidth) * 100}%`,
+                    top: `${(yScale(selectedCompany.impactScore) / matrixHeight) * 100}%`,
                   }}
                 >
                   <CompanyTooltip
@@ -653,29 +621,25 @@ export default function ImpactFeasibilityMatrix() {
           className="mt-8 flex flex-wrap justify-center gap-6"
         >
           {colorBy === 'tier' ? (
-            <>
-              {Object.entries(tierColors).map(([tier, config]) => (
-                <div key={tier} className="flex items-center gap-2">
-                  <div 
-                    className="w-4 h-4 rounded-full"
-                    style={{ backgroundColor: config.text }}
-                  />
-                  <span className="text-sm text-ba-charcoal">{config.label}</span>
-                </div>
-              ))}
-            </>
+            Object.entries(tierColors).map(([tier, config]) => (
+              <div key={tier} className="flex items-center gap-2">
+                <div 
+                  className="w-4 h-4 rounded-full border-2 border-white shadow-sm"
+                  style={{ backgroundColor: config.text }}
+                />
+                <span className="text-sm text-ba-charcoal">{config.label}</span>
+              </div>
+            ))
           ) : (
-            <>
-              {Object.entries(cohortColors).map(([cohort, color]) => (
-                <div key={cohort} className="flex items-center gap-2">
-                  <div 
-                    className="w-4 h-4 rounded-full"
-                    style={{ backgroundColor: color }}
-                  />
-                  <span className="text-sm text-ba-charcoal">{cohort}</span>
-                </div>
-              ))}
-            </>
+            Object.entries(cohortColors).map(([cohort, color]) => (
+              <div key={cohort} className="flex items-center gap-2">
+                <div 
+                  className="w-4 h-4 rounded-full border-2 border-white shadow-sm"
+                  style={{ backgroundColor: color }}
+                />
+                <span className="text-sm text-ba-charcoal">{cohort}</span>
+              </div>
+            ))
           )}
         </motion.div>
       </div>
