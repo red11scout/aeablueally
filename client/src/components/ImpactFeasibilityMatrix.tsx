@@ -420,42 +420,56 @@ export default function ImpactFeasibilityMatrix() {
               style={{ aspectRatio: `${matrixWidth}/${matrixHeight}` }}
               viewBox={`0 0 ${matrixWidth} ${matrixHeight}`}
             >
-              {/* Quadrant backgrounds - threshold at 5.5 (center of 1-10 scale) */}
-              {/* Champion (top-right): high feasibility, high impact */}
+              {/* Quadrant backgrounds based on scoring methodology:
+                  Champions: Impact ≥8, Feasibility ≥8
+                  Quick Wins: Impact 6-8, Feasibility ≥7.5 (but not Champion)
+                  Strategic: Impact ≥7, Feasibility 6-7.5 (high impact, lower feasibility)
+                  Foundation: Impact <7 OR Feasibility <6
+              */}
+              {/* Champion (top-right): Impact ≥8, Feasibility ≥8 */}
               <rect
-                x={xScale(5.5)}
+                x={xScale(8)}
                 y={padding.top}
-                width={padding.left + plotWidth - xScale(5.5)}
-                height={yScale(5.5) - padding.top}
+                width={padding.left + plotWidth - xScale(8)}
+                height={yScale(8) - padding.top}
                 fill="#C6EFCE"
+                fillOpacity={0.4}
+              />
+              {/* Quick Win (right side, below champion): Feasibility ≥7.5, Impact <8 */}
+              <rect
+                x={xScale(7.5)}
+                y={yScale(8)}
+                width={padding.left + plotWidth - xScale(7.5)}
+                height={yScale(6) - yScale(8)}
+                fill="#00A3E0"
+                fillOpacity={0.2}
+              />
+              {/* Strategic (left of champion, high impact): Impact ≥7, Feasibility <8 */}
+              <rect
+                x={xScale(6)}
+                y={padding.top}
+                width={xScale(8) - xScale(6)}
+                height={yScale(7) - padding.top}
+                fill="#FFEB9C"
                 fillOpacity={0.3}
               />
-              {/* Quick Win (bottom-right): high feasibility, low impact */}
+              {/* Foundation (bottom-left): Impact <7 OR Feasibility <6 */}
               <rect
-                x={xScale(5.5)}
-                y={yScale(5.5)}
-                width={padding.left + plotWidth - xScale(5.5)}
-                height={padding.top + plotHeight - yScale(5.5)}
-                fill="#00A3E0"
-                fillOpacity={0.15}
+                x={padding.left}
+                y={yScale(7)}
+                width={xScale(6) - padding.left}
+                height={padding.top + plotHeight - yScale(7)}
+                fill="#FFC7CE"
+                fillOpacity={0.3}
               />
-              {/* Strategic (top-left): low feasibility, high impact */}
+              {/* Additional Foundation area - low feasibility */}
               <rect
                 x={padding.left}
                 y={padding.top}
-                width={xScale(5.5) - padding.left}
-                height={yScale(5.5) - padding.top}
-                fill="#FFEB9C"
-                fillOpacity={0.25}
-              />
-              {/* Foundation (bottom-left): low feasibility, low impact */}
-              <rect
-                x={padding.left}
-                y={yScale(5.5)}
-                width={xScale(5.5) - padding.left}
-                height={padding.top + plotHeight - yScale(5.5)}
+                width={xScale(6) - padding.left}
+                height={yScale(7) - padding.top}
                 fill="#FFC7CE"
-                fillOpacity={0.25}
+                fillOpacity={0.2}
               />
               
               {/* Grid lines */}
@@ -480,26 +494,50 @@ export default function ImpactFeasibilityMatrix() {
                 </g>
               ))}
               
-              {/* Threshold lines at center (5.5) */}
+              {/* Threshold lines for quadrant boundaries */}
+              {/* Vertical line at Feasibility = 8 (Champion boundary) */}
               <line
-                x1={xScale(5.5)}
+                x1={xScale(8)}
                 y1={padding.top}
-                x2={xScale(5.5)}
+                x2={xScale(8)}
                 y2={padding.top + plotHeight}
                 stroke="#003B73"
                 strokeWidth={2}
                 strokeDasharray="8,4"
                 opacity={0.4}
               />
+              {/* Horizontal line at Impact = 8 (Champion boundary) */}
               <line
                 x1={padding.left}
-                y1={yScale(5.5)}
+                y1={yScale(8)}
                 x2={padding.left + plotWidth}
-                y2={yScale(5.5)}
+                y2={yScale(8)}
                 stroke="#003B73"
                 strokeWidth={2}
                 strokeDasharray="8,4"
                 opacity={0.4}
+              />
+              {/* Vertical line at Feasibility = 7.5 (Quick Win boundary) */}
+              <line
+                x1={xScale(7.5)}
+                y1={yScale(8)}
+                x2={xScale(7.5)}
+                y2={padding.top + plotHeight}
+                stroke="#00A3E0"
+                strokeWidth={1}
+                strokeDasharray="4,4"
+                opacity={0.5}
+              />
+              {/* Horizontal line at Impact = 7 (Strategic/Foundation boundary) */}
+              <line
+                x1={padding.left}
+                y1={yScale(7)}
+                x2={xScale(8)}
+                y2={yScale(7)}
+                stroke="#9C5700"
+                strokeWidth={1}
+                strokeDasharray="4,4"
+                opacity={0.5}
               />
               
               {/* Axis labels */}
@@ -543,15 +581,15 @@ export default function ImpactFeasibilityMatrix() {
                 </g>
               ))}
               
-              {/* Quadrant labels - positioned to avoid overlap with data points */}
-              {/* Champions: positioned at left edge of right quadrant */}
-              <text x={xScale(5.5) + 10} y={padding.top + 25} textAnchor="start" className="text-xs font-bold fill-[#006400] uppercase tracking-wider">Champions</text>
-              {/* Quick Wins: positioned at left edge of right quadrant, bottom */}
-              <text x={xScale(5.5) + 10} y={padding.top + plotHeight - 15} textAnchor="start" className="text-xs font-bold fill-[#0077A3] uppercase tracking-wider">Quick Wins</text>
-              {/* Strategic: positioned in center of left quadrant */}
-              <text x={padding.left + (xScale(5.5) - padding.left) / 2} y={padding.top + 25} textAnchor="middle" className="text-xs font-bold fill-[#9C5700] uppercase tracking-wider">Strategic</text>
-              {/* Foundation: positioned in center of left quadrant, bottom */}
-              <text x={padding.left + (xScale(5.5) - padding.left) / 2} y={padding.top + plotHeight - 15} textAnchor="middle" className="text-xs font-bold fill-[#8B0000] uppercase tracking-wider">Foundation</text>
+              {/* Quadrant labels - positioned based on actual quadrant boundaries */}
+              {/* Champions: Impact ≥8, Feasibility ≥8 (top-right corner) */}
+              <text x={xScale(8) + 10} y={padding.top + 20} textAnchor="start" className="text-xs font-bold fill-[#006400] uppercase tracking-wider">Champions</text>
+              {/* Quick Wins: Feasibility ≥7.5, Impact 6-8 (right side, middle-bottom) */}
+              <text x={xScale(7.5) + 10} y={yScale(7)} textAnchor="start" className="text-xs font-bold fill-[#0077A3] uppercase tracking-wider">Quick Wins</text>
+              {/* Strategic: Impact ≥7, Feasibility 6-8 (center-top area) */}
+              <text x={xScale(7)} y={padding.top + 20} textAnchor="middle" className="text-xs font-bold fill-[#9C5700] uppercase tracking-wider">Strategic</text>
+              {/* Foundation: Impact <7 OR Feasibility <6 (bottom-left area) */}
+              <text x={padding.left + 20} y={padding.top + plotHeight - 15} textAnchor="start" className="text-xs font-bold fill-[#8B0000] uppercase tracking-wider">Foundation</text>
               
               {/* Company dots */}
               {filteredCompanies.map((company, index) => {
